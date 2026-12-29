@@ -50,15 +50,37 @@ jobs:
           print(f"Classes: {list(bundle['label_encoder'].classes_)}")
           PY
 
-      - name: Execute the Streamlit app with AppTest
+      - name: Execute all Streamlit views with AppTest
         run: |
           python - <<'PY'
           from streamlit.testing.v1 import AppTest
+
+          pages = [
+              "🏠  Dashboard",
+              "🗺️  India Map",
+              "🏙️  City Analysis",
+              "🤖  AQI Prediction",
+              "🌿  Plant Solutions",
+          ]
 
           app = AppTest.from_file("app.py").run(timeout=120)
           if app.exception:
               for error in app.exception:
                   print(error.message)
-              raise SystemExit("Streamlit app raised an exception")
-          print("Streamlit AppTest completed without app exceptions.")
+              raise SystemExit("Dashboard view raised an exception")
+
+          print(f"Rendered: {pages[0]}")
+          for index, label in enumerate(pages[1:], start=1):
+              key = f"nav_{index}"
+              button = next((item for item in app.button if item.key == key), None)
+              if button is None:
+                  raise SystemExit(f"Navigation button not found: {label}")
+              app = button.click().run(timeout=120)
+              if app.exception:
+                  for error in app.exception:
+                      print(error.message)
+                  raise SystemExit(f"View raised an exception: {label}")
+              print(f"Rendered: {label}")
+
+          print("All five Streamlit views rendered without app exceptions.")
           PY

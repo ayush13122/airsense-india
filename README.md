@@ -34,7 +34,7 @@ Air Pollution/
 
 ### 1. Clone / open the project folder
 ```bash
-cd "Air Pollution"
+cd airsense-india
 ```
 
 ### 2. Install dependencies
