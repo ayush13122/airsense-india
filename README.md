@@ -1,5 +1,15 @@
 # 🌍 AirSense India — Air Quality Analysis & Green Solution System
 
+> **Current repository owner and maintainer:** Ayush Raj ([@ayush13122](https://github.com/ayush13122))  
+> **Original project author and historical commit author:** Amit Baidya ([@amit100baidya](https://github.com/amit100baidya))  
+> **Original source:** [amit100baidya/airsense-india](https://github.com/amit100baidya/airsense-india)
+>
+> This repository contains a copy of the original AirSense India project, made with the original author's permission as confirmed by the current repository owner. The original commit history is retained so historical contributions remain attributable to their authors. Ayush Raj maintains this destination repository.
+
+**Licence status:** The source repository did not include a `LICENSE` file or declare a project licence when copied. No new licence is asserted here. Any separate written rights assignment or licence agreement between the parties governs the rights granted for the original materials. Third-party datasets, software and dependencies remain subject to their own terms.
+
+---
+
 A professional data science project analyzing air pollution across **26 Indian cities (2015–2020)**, with an interactive Streamlit dashboard, ML-based AQI prediction, and plant-based remediation recommendations.
 
 ---
@@ -42,8 +52,6 @@ This generates `model.pkl` so the app loads instantly on every subsequent launch
 ```bash
 streamlit run app.py
 ```
-
-
 
 ---
 
@@ -88,15 +96,15 @@ pip install -r requirements.txt
 
 ## 🗃️ Dataset
 
-**Source:** Central Pollution Control Board (CPCB), India  
-**Coverage:** 26 cities · 2015–2020 · Daily readings  
+**Source stated by the original project:** Central Pollution Control Board (CPCB), India  
+**Coverage stated by the original project:** 26 cities · 2015–2020 · Daily readings
 
 | File | Rows | Columns | Notes |
 |------|------|---------|-------|
 | `city_day.csv` | 29,531 | 16 | Raw data with nulls |
 | `cleaned_data.csv` | 24,850 | 18 | Cleaned + `Year`, `Month`, `Season` added |
 
-**Cleaning steps applied in `EDA_ML.ipynb`:**
+**Cleaning steps documented in the original `EDA_ML.ipynb`:**
 - Dropped `Xylene` column (>60% missing)
 - City-wise median imputation for remaining nulls
 - Dropped rows with missing AQI values
@@ -107,7 +115,7 @@ pip install -r requirements.txt
 
 ## 🌿 Plant Recommendation Logic
 
-The app computes the **dominant pollutant** per city dynamically by finding which pollutant has the highest correlation with AQI in that city's data. It then maps that pollutant to scientifically-backed plant species known to absorb it.
+The app computes the **dominant pollutant** per city dynamically by finding which pollutant has the highest correlation with AQI in that city's data. It then maps that pollutant to plant species described by the original project as suitable for pollutant absorption.
 
 | Pollutant | Example Plants |
 |-----------|---------------|
@@ -119,7 +127,7 @@ The app computes the **dominant pollutant** per city dynamically by finding whic
 | O3 | Banyan, Rain Tree, Rubber Plant |
 | Benzene | Peace Lily, Gerbera Daisy, Chrysanthemum |
 
-> **Note:** The AQI reduction simulation (3% per 10% green cover increase) is a conservative estimate based on urban greening literature and should be treated as indicative, not prescriptive.
+> **Note:** The original project describes its AQI reduction simulation (3% per 10% green cover increase) as an indicative estimate, not a prescriptive or guaranteed result.
 
 ---
 
@@ -128,3 +136,7 @@ The app computes the **dominant pollutant** per city dynamically by finding whic
 - The app uses `@st.cache_data` and `@st.cache_resource` so data and the model are loaded only once per session.
 - If `model.pkl` is missing, the app automatically falls back to retraining on startup (takes ~30 seconds).
 - All charts are built with Plotly for interactivity (hover, zoom, pan).
+
+## 🔎 Provenance
+
+See [ATTRIBUTION.md](ATTRIBUTION.md) for source-project and historical authorship details.
