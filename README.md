@@ -1,15 +1,5 @@
 # 🌍 AirSense India — Air Quality Analysis & Green Solution System
 
-> **Current repository owner and maintainer:** Ayush Raj ([@ayush13122](https://github.com/ayush13122))  
-> **Original project author and historical commit author:** Amit Baidya ([@amit100baidya](https://github.com/amit100baidya))  
-> **Original source:** [amit100baidya/airsense-india](https://github.com/amit100baidya/airsense-india)
->
-> This repository contains a copy of the original AirSense India project, made with the original author's permission as confirmed by the current repository owner. The original commit history is retained so historical contributions remain attributable to their authors. Ayush Raj maintains this destination repository.
-
-**Licence status:** The source repository did not include a `LICENSE` file or declare a project licence when copied. No new licence is asserted here. Any separate written rights assignment or licence agreement between the parties governs the rights granted for the original materials. Third-party datasets, software and dependencies remain subject to their own terms.
-
----
-
 [![LIVE DASHBOARD — OPEN APP](https://img.shields.io/badge/LIVE%20DASHBOARD-OPEN%20APP-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://airsense-india-f56bfy9nddz45xjshjfb9c.streamlit.app/)
 
 A professional data science project analyzing air pollution across **26 Indian cities (2015–2020)**, with an interactive Streamlit dashboard, ML-based AQI prediction, and plant-based remediation recommendations.
