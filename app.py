@@ -8,6 +8,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
 from sklearn.metrics import accuracy_score
 import joblib
+from pathlib import Path
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -198,6 +199,15 @@ div.stButton > button[data-testid="baseButton-primary"] {
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+@media (max-width: 768px) {
+    .block-container { padding: 1rem 0.85rem 2rem 0.85rem !important; }
+    .hero-block { padding: 1.35rem 1.1rem; margin-bottom: 1.25rem; }
+    .hero-title { font-size: 1.45rem; }
+    .hero-subtitle { font-size: 0.82rem; }
+    .metric-card { padding: 1rem; }
+    .metric-value { font-size: 1.55rem; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -207,6 +217,9 @@ div.stButton > button[data-testid="baseButton-primary"] {
 #  CONSTANTS
 # ─────────────────────────────────────────
 POLLUTANT_COLS = ['PM2.5', 'PM10', 'NO', 'NO2', 'NOx', 'NH3', 'CO', 'SO2', 'O3', 'Benzene', 'Toluene']
+PROJECT_DIR = Path(__file__).resolve().parent
+DATA_PATH = PROJECT_DIR / 'cleaned_data.csv'
+MODEL_PATH = PROJECT_DIR / 'model.pkl'
 
 AQI_COLORS = {
     'Good':         '#3ddc84',
@@ -297,7 +310,16 @@ PLOTLY_LAYOUT = dict(
 # ─────────────────────────────────────────
 @st.cache_data
 def load_data():
-    return pd.read_csv("cleaned_data.csv")
+    if not DATA_PATH.is_file():
+        raise FileNotFoundError(f"Dataset not found: {DATA_PATH.name}")
+    data = pd.read_csv(DATA_PATH)
+    required = set(POLLUTANT_COLS + ['City', 'Date', 'AQI', 'AQI_Bucket', 'Year', 'Month', 'Season'])
+    missing = sorted(required.difference(data.columns))
+    if missing:
+        raise ValueError(f"cleaned_data.csv is missing required columns: {', '.join(missing)}")
+    if data.empty:
+        raise ValueError("cleaned_data.csv contains no records.")
+    return data
 
 @st.cache_data
 def get_dominant_pollutant(_df):
@@ -313,19 +335,38 @@ def get_dominant_pollutant(_df):
 
 @st.cache_resource
 def train_model(_df):
-    import os
-    if os.path.exists("model.pkl"):
-        bundle = joblib.load("model.pkl")
-        return bundle['model'], bundle['label_encoder'], bundle['accuracy']
-    # Fallback: retrain if model.pkl missing
-    X = _df[POLLUTANT_COLS].fillna(_df[POLLUTANT_COLS].median())
-    le = LabelEncoder()
-    y = le.fit_transform(_df['AQI_Bucket'])
-    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
-    clf = RandomForestClassifier(n_estimators=120, random_state=42, class_weight='balanced', n_jobs=-1)
-    clf.fit(X_tr, y_tr)
-    acc = accuracy_score(y_te, clf.predict(X_te))
-    joblib.dump({'model': clf, 'label_encoder': le, 'accuracy': acc}, 'model.pkl')
+    # Use the locally generated artifact when present. Community Cloud does
+    # not receive model.pkl (it is intentionally gitignored), so train once
+    # in memory and let Streamlit cache the model for subsequent reruns.
+    if MODEL_PATH.is_file():
+        try:
+            bundle = joblib.load(MODEL_PATH)
+            required_keys = {'model', 'label_encoder', 'accuracy'}
+            if not required_keys.issubset(bundle):
+                raise ValueError("model.pkl is missing required entries.")
+            return bundle['model'], bundle['label_encoder'], float(bundle['accuracy'])
+        except Exception as exc:
+            st.warning(f"Could not load the local model artifact ({exc}). Rebuilding it from the dataset.")
+
+    with st.spinner("Preparing the AQI prediction model. The first launch may take a little longer..."):
+        X = _df[POLLUTANT_COLS].apply(pd.to_numeric, errors='coerce')
+        X = X.fillna(X.median())
+        le = LabelEncoder()
+        y = le.fit_transform(_df['AQI_Bucket'])
+        X_tr, X_te, y_tr, y_te = train_test_split(
+            X, y, test_size=0.2, random_state=42, stratify=y
+        )
+        clf = RandomForestClassifier(
+            n_estimators=120,
+            random_state=42,
+            class_weight='balanced',
+            n_jobs=-1
+        )
+        clf.fit(X_tr, y_tr)
+        acc = accuracy_score(y_te, clf.predict(X_te))
+
+    # Do not write model.pkl on Community Cloud. The cached resource keeps
+    # this in-memory model available for the app process.
     return clf, le, acc
 
 def get_bucket(aqi):
@@ -339,11 +380,15 @@ def get_bucket(aqi):
 try:
     df = load_data()
 except Exception as e:
-    st.error(f"⚠️ Cannot load cleaned_data.csv. Make sure it's in the same folder. Error: {e}")
+    st.error(f"⚠️ Cannot load cleaned_data.csv. Make sure it is in the project root. Error: {e}")
     st.stop()
 
 dominant_pollutant = get_dominant_pollutant(df)
-model, label_encoder, model_accuracy = train_model(df)
+try:
+    model, label_encoder, model_accuracy = train_model(df)
+except Exception as e:
+    st.error(f"⚠️ Could not prepare the AQI prediction model: {e}")
+    st.stop()
 
 # ─────────────────────────────────────────
 #  SIDEBAR
@@ -547,7 +592,7 @@ elif page == "🏙️  City Analysis":
         </div>""", unsafe_allow_html=True)
     with k4:
         st.markdown(f"""<div class='metric-card'>
-            <div class='metric-label'>Dominant Pollutant</div>
+            <div class='metric-label'>Top AQI-Correlated Pollutant</div>
             <div class='metric-value' style='font-size:1.3rem;'>{dom}</div>
         </div>""", unsafe_allow_html=True)
 
@@ -655,8 +700,10 @@ elif page == "🤖  AQI Prediction":
     <div class='hero-block'>
         <div class='hero-title'>🤖 AQI Category Predictor</div>
         <div class='hero-subtitle'>Random Forest model trained on {len(df):,} records. Adjust pollutant sliders below to predict the AQI category.
-        &nbsp; <span style='color:#3ddc84; font-weight:600;'>Model Accuracy: {model_accuracy*100:.1f}%</span></div>
+        &nbsp; <span style='color:#3ddc84; font-weight:600;'>Random hold-out accuracy: {model_accuracy*100:.1f}%</span></div>
     </div>""", unsafe_allow_html=True)
+
+    st.caption('Enter pollutant concentrations to estimate an AQI category. This is a model estimate, not an official CPCB reading or a forecast of future air quality.')
 
     # Feature importance
     imp = pd.Series(model.feature_importances_, index=POLLUTANT_COLS).sort_values()
@@ -741,8 +788,10 @@ elif page == "🌿  Plant Solutions":
     with col_sel:
         selected_city = st.selectbox("Select City", cities, index=cities.index("Delhi"))
     with col_sl:
-        green_pct = st.slider("Green Cover Increase (%)", 5, 50, 10, 5,
-                              help="Assumes 10% green cover → ~3% pollution reduction (conservative estimate from environmental literature)")
+        green_pct = st.slider("Illustrative Green Cover Increase (%)", 5, 50, 10, 5,
+                              help="Scenario assumption only; actual air-quality effects vary by species, canopy, location, weather and local conditions.")
+
+    st.info("Illustrative what-if simulation only. The assumed AQI reduction is not measured or guaranteed, and this scenario is not a validated environmental forecast.")
 
     city_df = df[df['City'] == selected_city]
     dom = dominant_pollutant.get(selected_city, 'PM2.5')
@@ -762,19 +811,19 @@ elif page == "🌿  Plant Solutions":
         </div>""", unsafe_allow_html=True)
     with k2:
         st.markdown(f"""<div class='metric-card'>
-            <div class='metric-label'>Projected AQI</div>
+            <div class='metric-label'>Scenario AQI</div>
             <div class='metric-value' style='color:{AQI_COLORS.get(new_bkt,"#3ddc84")};'>{new_aqi:.0f}</div>
             <div class='metric-sub'>{new_bkt}</div>
         </div>""", unsafe_allow_html=True)
     with k3:
         st.markdown(f"""<div class='metric-card'>
-            <div class='metric-label'>AQI Improvement</div>
+            <div class='metric-label'>Illustrative AQI Change</div>
             <div class='metric-value' style='color:#3ddc84;'>−{improvement:.0f}</div>
             <div class='metric-sub'>{pol_red:.1f}% pollution reduction</div>
         </div>""", unsafe_allow_html=True)
     with k4:
         st.markdown(f"""<div class='metric-card'>
-            <div class='metric-label'>Dominant Pollutant</div>
+            <div class='metric-label'>Top AQI-Correlated Pollutant</div>
             <div class='metric-value' style='font-size:1.3rem;'>{dom}</div>
             <div class='metric-sub'>Primary target pollutant</div>
         </div>""", unsafe_allow_html=True)
@@ -782,7 +831,7 @@ elif page == "🌿  Plant Solutions":
     st.markdown("<div class='divider'></div>", unsafe_allow_html=True)
 
     # Gauges
-    st.markdown("<div class='section-title'>📉 AQI Impact Simulation</div>", unsafe_allow_html=True)
+    st.markdown("<div class='section-title'>📉 Illustrative AQI Impact Scenario</div>", unsafe_allow_html=True)
 
     def make_gauge(value, title, color):
         fig = go.Figure(go.Indicator(
@@ -838,7 +887,7 @@ elif page == "🌿  Plant Solutions":
     <div style='background:rgba(61,220,132,0.06);border:1px solid rgba(61,220,132,0.18);
                 border-radius:12px;padding:1rem 1.4rem;margin-bottom:1.2rem;'>
         <span style='font-size:0.72rem;color:#7a9e88;text-transform:uppercase;letter-spacing:0.1em;'>
-            Targeting dominant pollutant:
+            Pollutant most correlated with AQI:
         </span>
         <span style='font-family:Syne;font-size:1.05rem;font-weight:700;color:#3ddc84;margin-left:0.6rem;'>{dom}</span>
         <br><span style='font-size:0.82rem;color:#7a9e88;margin-top:0.3rem;display:block;'>{pdata["effect"]}</span>
