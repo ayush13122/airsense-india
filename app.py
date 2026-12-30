@@ -421,7 +421,7 @@ for i, p in enumerate(pages):
             p,
             key=f"nav_{i}",
             type="primary" if active else "secondary",
-            use_container_width=True
+            width="stretch"
         ):
             st.session_state.page = p
             st.rerun()
@@ -492,7 +492,7 @@ if page == "🏠  Dashboard":
                                   marker=dict(size=9, color='#3ddc84', line=dict(color='#0a0f0d', width=2)),
                                   name='Avg AQI'))
         fig.update_layout(**PLOTLY_LAYOUT, height=300)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     with col_b:
         st.markdown("<div class='section-title'>🗂️ AQI Breakdown</div>", unsafe_allow_html=True)
@@ -505,7 +505,7 @@ if page == "🏠  Dashboard":
         fig2.update_layout(**PLOTLY_LAYOUT, height=300,
                            annotations=[dict(text='All Cities', x=0.5, y=0.5, showarrow=False,
                                              font=dict(family='Segoe UI, system-ui, sans-serif', size=12, color='#e8f5ee'))])
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
 
     # Top 10 cities
     st.markdown("<div class='section-title'>🏭 Top 10 Most Polluted Cities</div>", unsafe_allow_html=True)
@@ -520,7 +520,7 @@ if page == "🏠  Dashboard":
         hovertemplate='<b>%{x}</b><br>Avg AQI: %{y:.1f}<extra></extra>'
     ))
     fig3.update_layout(**PLOTLY_LAYOUT, height=340, showlegend=False)
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width="stretch")
 
     # Seasonal + Pollutant avg
     col_c, col_d = st.columns(2)
@@ -537,7 +537,7 @@ if page == "🏠  Dashboard":
             hovertemplate='<b>%{y}</b><br>Avg AQI: %{x:.1f}<extra></extra>'
         ))
         fig4.update_layout(**PLOTLY_LAYOUT, height=280, showlegend=False)
-        st.plotly_chart(fig4, use_container_width=True)
+        st.plotly_chart(fig4, width="stretch")
 
     with col_d:
         st.markdown("<div class='section-title'>🧪 Average Pollutant Levels</div>", unsafe_allow_html=True)
@@ -548,7 +548,7 @@ if page == "🏠  Dashboard":
             hovertemplate='<b>%{y}</b>: %{x:.2f}<extra></extra>'
         ))
         fig5.update_layout(**PLOTLY_LAYOUT, height=280, showlegend=False)
-        st.plotly_chart(fig5, use_container_width=True)
+        st.plotly_chart(fig5, width="stretch")
 
 
 # ═══════════════════════════════════════════════════
@@ -616,7 +616,7 @@ elif page == "🏙️  City Analysis":
                          annotation_text=lbl, annotation_position="right",
                          annotation_font=dict(color='#7a9e88', size=10))
     fig_ts.update_layout(**PLOTLY_LAYOUT, height=300)
-    st.plotly_chart(fig_ts, use_container_width=True)
+    st.plotly_chart(fig_ts, width="stretch")
 
     col1, col2 = st.columns(2)
     with col1:
@@ -632,7 +632,7 @@ elif page == "🏙️  City Analysis":
             hovertemplate='<b>%{x}</b><br>%{y:.1f}<extra></extra>'
         ))
         fig_yr.update_layout(**PLOTLY_LAYOUT, height=280, showlegend=False)
-        st.plotly_chart(fig_yr, use_container_width=True)
+        st.plotly_chart(fig_yr, width="stretch")
 
     with col2:
         st.markdown("<div class='section-title'>📊 AQI Category Distribution</div>", unsafe_allow_html=True)
@@ -643,7 +643,7 @@ elif page == "🏙️  City Analysis":
             hovertemplate='<b>%{x}</b><br>%{y} days<extra></extra>'
         ))
         fig_bkt.update_layout(**PLOTLY_LAYOUT, height=280, showlegend=False)
-        st.plotly_chart(fig_bkt, use_container_width=True)
+        st.plotly_chart(fig_bkt, width="stretch")
 
     # Pollutant radar
     st.markdown("<div class='section-title'>🧪 Pollutant Fingerprint (Radar)</div>", unsafe_allow_html=True)
@@ -669,7 +669,7 @@ elif page == "🏙️  City Analysis":
         margin=dict(l=40, r=40, t=40, b=40),
         height=400
     )
-    st.plotly_chart(fig_radar, use_container_width=True)
+    st.plotly_chart(fig_radar, width="stretch")
 
     # Pollutant correlation heatmap
     st.markdown("<div class='section-title'>🔗 Pollutant × AQI Correlation</div>", unsafe_allow_html=True)
@@ -688,7 +688,7 @@ elif page == "🏙️  City Analysis":
                            height=420,
                            xaxis=dict(tickfont=dict(color='#7a9e88', size=10)),
                            yaxis=dict(tickfont=dict(color='#7a9e88', size=10)))
-    st.plotly_chart(fig_heat, use_container_width=True)
+    st.plotly_chart(fig_heat, width="stretch")
 
 
 # ═══════════════════════════════════════════════════
@@ -715,7 +715,7 @@ elif page == "🤖  AQI Prediction":
         hovertemplate='<b>%{y}</b>: %{x:.3f}<extra></extra>'
     ))
     fig_fi.update_layout(**PLOTLY_LAYOUT, height=300, title='Feature Importance (Random Forest)')
-    st.plotly_chart(fig_fi, use_container_width=True)
+    st.plotly_chart(fig_fi, width="stretch")
 
     st.markdown("<div class='divider'></div>", unsafe_allow_html=True)
     st.markdown("<div class='section-title'>🎚️ Set Pollutant Concentrations</div>", unsafe_allow_html=True)
@@ -737,7 +737,7 @@ elif page == "🤖  AQI Prediction":
 
     st.markdown("<div style='height:1rem;'></div>", unsafe_allow_html=True)
 
-    if st.button("🔍  Predict AQI Category", use_container_width=True):
+    if st.button("🔍  Predict AQI Category", width="stretch"):
         input_df = pd.DataFrame([inputs])
         pred_enc = model.predict(input_df)[0]
         proba    = model.predict_proba(input_df)[0]
@@ -769,7 +769,7 @@ elif page == "🤖  AQI Prediction":
         prob_layout = {**PLOTLY_LAYOUT}
         prob_layout['xaxis'] = dict(tickformat='.0%', gridcolor='#1e3025', linecolor='#1e3025', tickfont=dict(color='#7a9e88'))
         fig_prob.update_layout(**prob_layout, height=280, showlegend=False)
-        st.plotly_chart(fig_prob, use_container_width=True)
+        st.plotly_chart(fig_prob, width="stretch")
 
 
 # ═══════════════════════════════════════════════════
@@ -780,7 +780,7 @@ elif page == "🌿  Plant Solutions":
     st.markdown("""
     <div class='hero-block'>
         <div class='hero-title'>🌿 Plant-Based Solution System</div>
-        <div class='hero-subtitle'>Data-driven plant recommendations based on each city's dominant pollutant, with AQI impact simulation from green cover expansion.</div>
+        <div class='hero-subtitle'>Data-informed plant suggestions based on the pollutant most correlated with each city's AQI, alongside an illustrative green-cover scenario.</div>
     </div>""", unsafe_allow_html=True)
 
     cities = sorted(df['City'].unique())
@@ -862,9 +862,9 @@ elif page == "🌿  Plant Solutions":
 
     g1, g2 = st.columns(2)
     with g1:
-        st.plotly_chart(make_gauge(cur_aqi, "Current AQI", AQI_COLORS.get(cur_bkt,'#ff6b6b')), use_container_width=True)
+        st.plotly_chart(make_gauge(cur_aqi, "Current AQI", AQI_COLORS.get(cur_bkt,'#ff6b6b')), width="stretch")
     with g2:
-        st.plotly_chart(make_gauge(new_aqi, f"After +{green_pct}% Green Cover", AQI_COLORS.get(new_bkt,'#3ddc84')), use_container_width=True)
+        st.plotly_chart(make_gauge(new_aqi, f"After +{green_pct}% Green Cover", AQI_COLORS.get(new_bkt,'#3ddc84')), width="stretch")
 
     # Before/after pollutant comparison
     pol_cur = city_df[POLLUTANT_COLS].mean()
@@ -876,7 +876,7 @@ elif page == "🌿  Plant Solutions":
                               marker=dict(color='rgba(61,220,132,0.65)', line=dict(width=0))))
     fig_cmp.update_layout(**PLOTLY_LAYOUT, barmode='group', height=310,
                            title='Pollutant Levels: Current vs Projected')
-    st.plotly_chart(fig_cmp, use_container_width=True)
+    st.plotly_chart(fig_cmp, width="stretch")
 
     # Plant recommendations
     st.markdown("<div class='divider'></div>", unsafe_allow_html=True)
@@ -919,7 +919,7 @@ elif page == "🌿  Plant Solutions":
             'Mechanism': d['effect']
         })
     ref_df = pd.DataFrame(ref)
-    st.dataframe(ref_df, use_container_width=True, hide_index=True)
+    st.dataframe(ref_df, width="stretch", hide_index=True)
 
 
 # ═══════════════════════════════════════════════════
@@ -1076,7 +1076,7 @@ elif page == "🗺️  India Map":
         height=620,
     )
 
-    st.plotly_chart(fig_map, use_container_width=True)
+    st.plotly_chart(fig_map, width="stretch")
 
     st.markdown("<div class='divider'></div>", unsafe_allow_html=True)
 
@@ -1158,4 +1158,4 @@ elif page == "🗺️  India Map":
     fig_line.update_layout(**line_layout, height=380,
                            title='All Cities — Year-wise AQI Trend',
                            hovermode='x unified')
-    st.plotly_chart(fig_line, use_container_width=True)
+    st.plotly_chart(fig_line, width="stretch")
