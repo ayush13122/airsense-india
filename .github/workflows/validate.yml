@@ -50,10 +50,15 @@ jobs:
           print(f"Classes: {list(bundle['label_encoder'].classes_)}")
           PY
 
-      - name: Execute all Streamlit views with AppTest
+      - name: Execute all Streamlit views without a prebuilt model artifact
         run: |
           python - <<'PY'
+          from pathlib import Path
           from streamlit.testing.v1 import AppTest
+
+          # Community Cloud does not receive the gitignored model.pkl.
+          # Remove the CI-generated artifact to exercise first-deploy training.
+          Path("model.pkl").unlink(missing_ok=True)
 
           pages = [
               "🏠  Dashboard",
