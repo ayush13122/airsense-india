@@ -129,6 +129,4 @@ The app computes the **dominant pollutant** per city dynamically by finding whic
 - If `model.pkl` is missing, the app automatically falls back to retraining on startup (takes ~30 seconds).
 - All charts are built with Plotly for interactivity (hover, zoom, pan).
 
-## 🔎 Provenance
 
-See [ATTRIBUTION.md](ATTRIBUTION.md) for source-project and historical authorship details.
