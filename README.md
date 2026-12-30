@@ -10,6 +10,8 @@
 
 ---
 
+[![LIVE DASHBOARD — OPEN APP](https://img.shields.io/badge/LIVE%20DASHBOARD-OPEN%20APP-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://airsense-india-f56bfy9nddz45xjshjfb9c.streamlit.app/)
+
 A professional data science project analyzing air pollution across **26 Indian cities (2015–2020)**, with an interactive Streamlit dashboard, ML-based AQI prediction, and plant-based remediation recommendations.
 
 ---
